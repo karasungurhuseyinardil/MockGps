@@ -13,24 +13,41 @@ export function VersionsPage() {
   const { t, lang } = useI18n();
   const toast = useToast();
   const qc = useQueryClient();
-  const [editing, setEditing] = useState<{ id?: string; body: AppVersionRequest } | null>(null);
+  const [editing, setEditing] = useState<{ id?: string; body: AppVersionRequest; file?: File | null } | null>(null);
   const [deleting, setDeleting] = useState<AppVersion | null>(null);
   const [uploadingId, setUploadingId] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const uploadTarget = useRef<string | null>(null);
+  const modalFile = useRef<HTMLInputElement>(null);
 
   const versions = useQuery({ queryKey: ["versions"], queryFn: () => unwrap(api.GET("/api/v1/admin/app-versions")) });
   const invalidate = () => qc.invalidateQueries({ queryKey: ["versions"] });
 
+  const put = (id: string, body: AppVersionRequest) => unwrap(api.PUT("/api/v1/admin/app-versions/{id}", { params: { path: { id } }, body }));
+
+  /**
+   * Saves the version, then uploads the chosen APK. A new version is saved as a draft first and only
+   * published after the upload succeeded, so the website never offers a version without a file.
+   */
   const save = useMutation({
-    mutationFn: ({ id, body }: { id?: string; body: AppVersionRequest }) =>
-      id ? unwrap(api.PUT("/api/v1/admin/app-versions/{id}", { params: { path: { id } }, body })) : unwrap(api.POST("/api/v1/admin/app-versions", { body })),
+    mutationFn: async ({ id, body, file }: { id?: string; body: AppVersionRequest; file?: File | null }) => {
+      if (body.isPublished && body.platform === "android" && !file && !body.downloadUrl) throw new Error("needFile");
+      const publishLater = !!file && !id && body.isPublished;
+      const first = { ...body, isPublished: publishLater ? false : body.isPublished };
+      const saved = id ? await put(id, first) : await unwrap(api.POST("/api/v1/admin/app-versions", { body: first }));
+      if (!file) return saved;
+      const uploaded = await uploadArtifact(saved.id, file);
+      return publishLater ? put(saved.id, { ...body, downloadUrl: uploaded.downloadUrl ?? null, isPublished: true }) : uploaded;
+    },
     onSuccess: () => {
       toast(t.common.saved);
       setEditing(null);
       void invalidate();
     },
-    onError: (e) => toast(errorMessage(t, e), "error"),
+    onError: (e) => {
+      void invalidate();
+      toast(e instanceof Error && e.message === "needFile" ? t.versions.needFile : errorMessage(t, e), "error");
+    },
   });
 
   const remove = useMutation({
@@ -44,15 +61,26 @@ export function VersionsPage() {
   });
 
   /** Multipart upload (not covered by the typed JSON client). */
+  async function uploadArtifact(id: string, file: File): Promise<AppVersion> {
+    const form = new FormData();
+    form.append("file", file);
+    const token = (await supabase.auth.getSession()).data.session?.access_token;
+    const base = ((import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "http://localhost:5080").replace(/\/$/, "");
+    let res: Response;
+    try {
+      res = await fetch(`${base}/api/v1/admin/app-versions/${id}/artifact`, { method: "POST", body: form, headers: token ? { Authorization: `Bearer ${token}` } : {} });
+    } catch {
+      throw ApiError.network();
+    }
+    if (!res.ok) throw new ApiError({ status: res.status, ...(await res.json().catch(() => ({}))) });
+    return (await res.json()) as AppVersion;
+  }
+
+  /** Replaces the file of an existing version from the table row. */
   async function upload(id: string, file: File) {
     setUploadingId(id);
     try {
-      const form = new FormData();
-      form.append("file", file);
-      const token = (await supabase.auth.getSession()).data.session?.access_token;
-      const base = ((import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "http://localhost:5080").replace(/\/$/, "");
-      const res = await fetch(`${base}/api/v1/admin/app-versions/${id}/artifact`, { method: "POST", body: form, headers: token ? { Authorization: `Bearer ${token}` } : {} });
-      if (!res.ok) throw new ApiError({ status: res.status, ...(await res.json().catch(() => ({}))) });
+      await uploadArtifact(id, file);
       toast(t.common.saved);
       void invalidate();
     } catch (e) {
@@ -146,8 +174,37 @@ export function VersionsPage() {
             <Field label={t.versions.minBuild} htmlFor="v-min" hint={t.versions.minBuildHint}>
               <Input id="v-min" type="number" min={1} value={b.minSupportedBuild} onChange={(e) => set({ minSupportedBuild: Number(e.target.value) })} />
             </Field>
+            {b.platform === "android" && (
+              <div className="sm:col-span-2">
+                <Field label={t.versions.apkFile} htmlFor="v-apk" hint={t.versions.apkHint}>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Button id="v-apk" type="button" variant="secondary" size="sm" onClick={() => modalFile.current?.click()}>
+                      <Upload className="size-4" aria-hidden /> {t.versions.apkChoose}
+                    </Button>
+                    <span className="min-w-0 truncate text-sm text-muted">
+                      {editing?.file
+                        ? `${editing.file.name} · ${(editing.file.size / 1048576).toFixed(1)} MB`
+                        : editing?.id && b.downloadUrl
+                          ? `${t.versions.apkCurrent}: ${b.downloadUrl.split("/").pop()}`
+                          : "—"}
+                    </span>
+                  </div>
+                  <input
+                    ref={modalFile}
+                    type="file"
+                    accept=".apk,application/vnd.android.package-archive"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0] ?? null;
+                      if (editing) setEditing({ ...editing, file });
+                      e.target.value = "";
+                    }}
+                  />
+                </Field>
+              </div>
+            )}
             <div className="sm:col-span-2">
-              <Field label={t.versions.url} htmlFor="v-url">
+              <Field label={t.versions.url} htmlFor="v-url" hint={t.versions.urlHint}>
                 <Input id="v-url" type="url" value={b.downloadUrl ?? ""} onChange={(e) => set({ downloadUrl: e.target.value || null })} placeholder="https://…" />
               </Field>
             </div>
