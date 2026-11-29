@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port 5174",
+    "dev:prod": "vite --port 5174 --mode prod",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --port 4174",
     "typecheck": "tsc --noEmit",

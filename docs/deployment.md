@@ -63,6 +63,9 @@ npm run build
   (or a 404 page).
 * Admin: upload `web/apps/admin/dist` and rewrite all paths to `index.html` (single-page app). The admin
   sends `X-Robots-Tag`-equivalent `noindex` via meta; keep it off public search.
+* Current setup: the admin is **not deployed**. Run it locally against production with
+  `npm run dev:admin:prod` (reads `web/apps/admin/.env.prod.local`, git-ignored) and open
+  http://localhost:5174. `http://localhost:5174` is in the API's CORS list for this.
 * Any static host works (Cloudflare Pages, Netlify, Vercel, S3 + CloudFront, nginx).
 * Add product screenshots to `web/apps/site/public/screens/` (`map.png`, `favorites.png`, `route.png`,
   `setup.png`) — real device captures, 1080×2280 or similar.

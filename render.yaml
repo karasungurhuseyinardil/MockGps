@@ -32,6 +32,9 @@ services:
       # Browser origins allowed to call the API (the public website).
       - key: Cors__AllowedOrigins__0
         value: https://mockgps-site.onrender.com
+      # Admin panel runs only locally (npm run dev:admin:prod), never deployed.
+      - key: Cors__AllowedOrigins__1
+        value: http://localhost:5174
 
   # Public website: pre-rendered static pages (EN at /, TR at /tr). Only public values, no secrets.
   - type: web
