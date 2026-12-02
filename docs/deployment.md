@@ -115,6 +115,4 @@ simulation (see `docs/ios-limitations.md`).
 - [ ] For production geocoding traffic: `Geocoding__Provider=maptiler` with a key, or a self-hosted
       Photon/Nominatim (public instances are fair-use only).
 - [ ] First superadmin granted; a second admin account exists (the last superadmin cannot be removed).
-- [ ] Backups: paid Supabase plans back up daily. On the free plan run
-      `supabase/scripts/backup-prod.ps1 -Setup` once, then `-Schedule` for a weekly local pg_dump
-      (stored outside the repo; never upload dumps to CI artifacts of a public repo).
+- [ ] Backups: paid Supabase plans back up daily; the free plan has none.
