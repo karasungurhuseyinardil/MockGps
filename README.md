@@ -1,13 +1,72 @@
 # Mock GPS — Location Simulation Platform
 
+[![CI](https://github.com/karasungurhuseyinardil/MockGps/actions/workflows/ci.yml/badge.svg)](https://github.com/karasungurhuseyinardil/MockGps/actions/workflows/ci.yml)
+
 Ad-free location simulation for developers and QA: pick a point on the map (or type coordinates /
 search an address) and Android apps on the device see that location through Android's official mock
 location mechanism. No root.
 
+**Live:** [website](https://mockgps-site.onrender.com) · [download the Android APK](https://mockgps-site.onrender.com/#download) ·
+[API health](https://mockgps-api.onrender.com/health)
+
+<p>
+  <img src="web/apps/site/public/screens/map.png" width="220" alt="Map screen while simulating a location">
+  <img src="web/apps/site/public/screens/route.png" width="220" alt="Route simulation">
+  <img src="web/apps/site/public/screens/favorites.png" width="220" alt="Saved favorites">
+</p>
+
+## What it does
+
+* **Point simulation** — tap the map, search an address or paste coordinates; one tap jumps back to your real location.
+* **Route simulation** — move along a route at a chosen speed, with pause/resume; export as GPX.
+* **Favorites** synced to your account; **history** is local-first (on-device SQLite) with optional cloud sync.
+* **Admin panel** — users, roles and permissions, app releases (signed APK upload), announcements,
+  system settings, contact messages, audit log and usage dashboard.
+* **Website** — pre-rendered TR/EN marketing site with an always-current download area.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  app["Flutter app<br/>+ Kotlin mock location service"]
+  site["Website<br/>React Router 7, static"]
+  admin["Admin panel<br/>React, runs locally"]
+  api[".NET 10 API<br/>Render, Docker"]
+  sb[("Supabase<br/>Postgres + RLS, Auth, Storage")]
+  geo["Geocoding<br/>Photon / MapTiler"]
+
+  app -- "sign-in" --> sb
+  admin -- "sign-in" --> sb
+  app -- "JWT" --> api
+  admin -- "JWT" --> api
+  site -- "public endpoints" --> api
+  api -- "EF Core as caller's role" --> sb
+  api --> geo
+```
+
+All data goes through the API; clients only use Supabase Auth to sign in. Details in
+[docs/architecture.md](docs/architecture.md).
+
+## Engineering highlights
+
+* **Defense in depth for data access** — user-scoped queries run as the Postgres `authenticated`
+  role with the caller's JWT claims, so row-level security still applies if an API query forgets a filter.
+  Application tables live in a schema the Supabase Data API does not expose.
+* **Real client IPs behind two proxy layers** — Render's internal load balancers and Cloudflare are
+  trusted by CIDR range, so per-visitor rate limits and audit logs see the visitor, not the proxy.
+* **Safe releases** — new app versions are saved as drafts, the signed APK is uploaded, and only then
+  published; the website and the in-app update banner read the published version from the API.
+* **Android without root** — a Kotlin foreground service feeds Android's test location provider;
+  the app guides users through developer options and verifies the setup on the device.
+* **Tests at every layer** — pgTAP RLS tests, .NET unit and integration tests against a real local
+  Supabase, Flutter and Kotlin unit tests, on-device integration tests, web tests; all run in CI.
+
+## Tech stack
+
 | Part | Path | Stack | Tests |
 |---|---|---|---|
 | Database & auth | [supabase/](supabase/) | Supabase Postgres, Auth, Storage, RLS | 35 pgTAP RLS checks |
-| API | [backend/](backend/) | .NET 10, EF Core, FluentValidation, Serilog, Swagger | 30 unit · 10 integration |
+| API | [backend/](backend/) | .NET 10, EF Core, FluentValidation, Serilog, Swagger | 32 unit · 10 integration |
 | Mobile app | [mobile/](mobile/) | Flutter + Kotlin mock location service | 30 Flutter · 6 Kotlin · 5 on-device |
 | Website | [web/apps/site](web/apps/site) | React Router 7 (pre-rendered), Tailwind 4, TR/EN | 9 |
 | Admin panel | [web/apps/admin](web/apps/admin) | React, TanStack Query, Recharts | 9 |
