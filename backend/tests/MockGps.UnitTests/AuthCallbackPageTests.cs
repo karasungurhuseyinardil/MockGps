@@ -35,8 +35,18 @@ public class AuthCallbackPageTests
     public async Task Reset_on_desktop_says_to_open_the_email_on_the_phone_without_an_app_link()
     {
         var html = await Render(AuthCallbackPage.RenderReset, Desktop, "?code=abc-123", "en-US");
-        html.ShouldContain("Open this link on your phone");
+        html.ShouldContain("Continue on your phone");
         html.ShouldNotContain("mockgps://");
+        html.ShouldContain("<svg");
+        html.ShouldNotContain("<?xml");
+    }
+
+    [Fact]
+    public async Task Reset_without_a_valid_code_shows_no_qr()
+    {
+        var html = await Render(AuthCallbackPage.RenderReset, Desktop, "?code=%22%3E%3Cscript%3E");
+        html.ShouldNotContain("<svg");
+        html.ShouldNotContain("<script>");
     }
 
     [Fact]

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.RegularExpressions;
+using QRCoder;
 
 namespace MockGps.API.Infrastructure;
 
@@ -40,7 +41,14 @@ public static partial class AuthCallbackPage
         var button = !failed && isMobile
             ? $"<a class=\"btn\" href=\"{WebUtility.HtmlEncode(appHref)}\">{buttonText}</a>"
             : string.Empty;
-        var mark = failed ? "!" : recovery ? (isMobile ? "🔑" : "📱") : "✓";
+        // Password reset opened on a computer: a QR code with this same page lets the phone pick it up.
+        // The code is useless without the PKCE verifier stored in the app that requested the reset.
+        var qr = recovery && !failed && !isMobile && SafeCode().IsMatch(code)
+            ? QrSvg($"{http.Request.Scheme}://{http.Request.Host}{ResetPath}?code={code}")
+            : null;
+        var mark = qr is not null
+            ? $"<div class=\"qr\" role=\"img\" aria-label=\"{(tr ? "Telefonunla okutacağın QR kod" : "QR code to scan with your phone")}\">{qr}</div>"
+            : $"<div class=\"mark\">{(failed ? "!" : recovery ? "🔑" : "✓")}</div>";
 
         var html = $$"""
             <!doctype html>
@@ -59,12 +67,14 @@ public static partial class AuthCallbackPage
                       font-size: 1.75rem; color: #fff; background: {{(failed ? "#c2410c" : "#2563eb")}}; }
               h1 { font-size: 1.4rem; margin: 0 0 .75rem; }
               p { line-height: 1.5; opacity: .8; margin: 0 0 1.5rem; }
+              .qr { width: 12rem; margin: 0 auto 1.5rem; padding: .5rem; background: #fff; border-radius: .75rem; }
+              .qr svg { display: block; width: 100%; height: auto; }
               .btn { display: inline-block; padding: .8rem 1.6rem; border-radius: 999px; background: #2563eb; color: #fff;
                      text-decoration: none; font-weight: 600; }
             </style>
             </head>
             <body><main>
-              <div class="mark">{{mark}}</div>
+              {{mark}}
               <h1>{{title}}</h1>
               <p>{{body}}</p>
               {{button}}
@@ -92,9 +102,16 @@ public static partial class AuthCallbackPage
         (true, false) => ("Link no longer valid", "This password reset link has expired or was already used. Request a new one from the sign-in screen in the app.", ""),
         (false, true) => isMobile
             ? ("Yeni şifreni belirle", "Devam etmek için uygulamayı aç; yeni şifreni orada belirleyeceksin.", "Uygulamada şifreni yenile")
-            : ("Bu bağlantıyı telefonunda aç", "Şifre sıfırlama, isteği yaptığın telefondaki Mock GPS uygulamasında tamamlanır. Bu e-postayı o telefonda açıp bağlantıya dokun.", ""),
+            : ("Telefonunla devam et", "Şifre sıfırlama, isteği yaptığın telefondaki Mock GPS uygulamasında tamamlanır. QR kodu o telefonun kamerasıyla okut ya da bu e-postayı telefonda açıp bağlantıya dokun.", ""),
         (false, false) => isMobile
             ? ("Choose a new password", "Open the app to continue; you'll set your new password there.", "Reset password in the app")
-            : ("Open this link on your phone", "Password reset is completed in the Mock GPS app on the phone where you requested it. Open this email on that phone and tap the link.", ""),
+            : ("Continue on your phone", "Password reset is completed in the Mock GPS app on the phone where you requested it. Scan the QR code with that phone's camera, or open this email on the phone and tap the link.", ""),
     };
+
+    private static string QrSvg(string url)
+    {
+        using var generator = new QRCodeGenerator();
+        using var data = generator.CreateQrCode(url, QRCodeGenerator.ECCLevel.M);
+        return new SvgQRCode(data).GetGraphic(8, "#000000", "#ffffff", drawQuietZones: true, sizingMode: SvgQRCode.SizingMode.ViewBoxAttribute);
+    }
 }
