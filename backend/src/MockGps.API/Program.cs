@@ -78,6 +78,9 @@ try
         // mean "trust everyone", letting clients spoof their IP in rate limits and audit logs.
         var proxies = builder.Configuration.GetSection("ForwardedHeaders:KnownProxies").Get<string[]>() ?? [];
         foreach (var proxy in proxies) o.KnownProxies.Add(System.Net.IPAddress.Parse(proxy));
+        // Hosts whose proxies use changing private IPs (e.g. Render: 10.0.0.0/8) trust a CIDR range instead.
+        var networks = builder.Configuration.GetSection("ForwardedHeaders:KnownNetworks").Get<string[]>() ?? [];
+        foreach (var network in networks) o.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(network));
     });
 
     builder.Services.AddEndpointsApiExplorer();

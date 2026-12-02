@@ -29,6 +29,10 @@ services:
         value: photon
       - key: Swagger__Enabled
         value: "false"
+      # Render's load balancers reach the app from changing 10.x addresses; trust X-Forwarded-For only from them
+      # so rate limits and audit logs see the real client IP.
+      - key: ForwardedHeaders__KnownNetworks__0
+        value: 10.0.0.0/8
       # Browser origins allowed to call the API (the public website).
       - key: Cors__AllowedOrigins__0
         value: https://mockgps-site.onrender.com
