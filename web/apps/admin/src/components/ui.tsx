@@ -217,7 +217,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={toast.id}
             role={toast.tone === "error" ? "alert" : "status"}
-            className={cn("pointer-events-auto rounded-md px-4 py-3 text-sm text-white shadow-lg", toast.tone === "error" ? "bg-danger" : "bg-fg text-bg")}
+            className={cn("pointer-events-auto rounded-md px-4 py-3 text-sm font-medium shadow-lg", toast.tone === "error" ? "bg-danger text-white" : "bg-fg text-bg")}
           >
             {toast.text}
           </div>
