@@ -1412,6 +1412,90 @@ abstract class AppLocalizations {
   /// **'Address search is temporarily unavailable.'**
   String get errorGeocodingDisabled;
 
+  /// No description provided for @authSamePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password must be different from your current one.'**
+  String get authSamePassword;
+
+  /// No description provided for @authLinkExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This link has expired or was already used. Request a new one.'**
+  String get authLinkExpired;
+
+  /// No description provided for @authSignupDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-ups are closed right now.'**
+  String get authSignupDisabled;
+
+  /// No description provided for @errorValidation.
+  ///
+  /// In en, this message translates to:
+  /// **'Some fields are invalid. Check them and try again.'**
+  String get errorValidation;
+
+  /// No description provided for @errorNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This item no longer exists.'**
+  String get errorNotFound;
+
+  /// No description provided for @errorDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'A record with the same name already exists.'**
+  String get errorDuplicate;
+
+  /// No description provided for @errorForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have permission to do this.'**
+  String get errorForbidden;
+
+  /// No description provided for @errorFavoriteLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You can save up to {count} favorites.'**
+  String errorFavoriteLimit(int count);
+
+  /// No description provided for @errorRouteLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You can save up to {count} routes.'**
+  String errorRouteLimit(int count);
+
+  /// No description provided for @errorCategoryLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You can create up to {count} categories.'**
+  String errorCategoryLimit(int count);
+
+  /// No description provided for @errorCategoryExists.
+  ///
+  /// In en, this message translates to:
+  /// **'A category with this name already exists.'**
+  String get errorCategoryExists;
+
+  /// No description provided for @errorAvatarType.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a PNG, JPEG or WebP image.'**
+  String get errorAvatarType;
+
+  /// No description provided for @errorAvatarSize.
+  ///
+  /// In en, this message translates to:
+  /// **'The image must be smaller than 2 MB.'**
+  String get errorAvatarSize;
+
+  /// No description provided for @errorHistorySyncOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud history sync is turned off in your settings.'**
+  String get errorHistorySyncOff;
+
   /// No description provided for @errorGeneric.
   ///
   /// In en, this message translates to:

@@ -737,6 +737,58 @@ class AppLocalizationsEn extends AppLocalizations {
       'Address search is temporarily unavailable.';
 
   @override
+  String get authSamePassword =>
+      'New password must be different from your current one.';
+
+  @override
+  String get authLinkExpired =>
+      'This link has expired or was already used. Request a new one.';
+
+  @override
+  String get authSignupDisabled => 'Sign-ups are closed right now.';
+
+  @override
+  String get errorValidation =>
+      'Some fields are invalid. Check them and try again.';
+
+  @override
+  String get errorNotFound => 'This item no longer exists.';
+
+  @override
+  String get errorDuplicate => 'A record with the same name already exists.';
+
+  @override
+  String get errorForbidden => 'You don\'t have permission to do this.';
+
+  @override
+  String errorFavoriteLimit(int count) {
+    return 'You can save up to $count favorites.';
+  }
+
+  @override
+  String errorRouteLimit(int count) {
+    return 'You can save up to $count routes.';
+  }
+
+  @override
+  String errorCategoryLimit(int count) {
+    return 'You can create up to $count categories.';
+  }
+
+  @override
+  String get errorCategoryExists => 'A category with this name already exists.';
+
+  @override
+  String get errorAvatarType => 'Choose a PNG, JPEG or WebP image.';
+
+  @override
+  String get errorAvatarSize => 'The image must be smaller than 2 MB.';
+
+  @override
+  String get errorHistorySyncOff =>
+      'Cloud history sync is turned off in your settings.';
+
+  @override
   String get errorGeneric => 'Something went wrong.';
 
   @override

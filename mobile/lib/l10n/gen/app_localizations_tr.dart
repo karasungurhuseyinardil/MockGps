@@ -735,6 +735,56 @@ class AppLocalizationsTr extends AppLocalizations {
       'Adres arama geçici olarak kullanılamıyor.';
 
   @override
+  String get authSamePassword => 'Yeni şifre mevcut şifrenden farklı olmalı.';
+
+  @override
+  String get authLinkExpired =>
+      'Bu bağlantının süresi dolmuş ya da daha önce kullanılmış. Yeni bir bağlantı iste.';
+
+  @override
+  String get authSignupDisabled => 'Şu anda yeni kayıt alınmıyor.';
+
+  @override
+  String get errorValidation =>
+      'Bazı alanlar geçersiz. Kontrol edip tekrar dene.';
+
+  @override
+  String get errorNotFound => 'Bu kayıt artık mevcut değil.';
+
+  @override
+  String get errorDuplicate => 'Aynı isimde bir kayıt zaten var.';
+
+  @override
+  String get errorForbidden => 'Bunu yapmaya yetkin yok.';
+
+  @override
+  String errorFavoriteLimit(int count) {
+    return 'En fazla $count favori kaydedebilirsin.';
+  }
+
+  @override
+  String errorRouteLimit(int count) {
+    return 'En fazla $count rota kaydedebilirsin.';
+  }
+
+  @override
+  String errorCategoryLimit(int count) {
+    return 'En fazla $count kategori oluşturabilirsin.';
+  }
+
+  @override
+  String get errorCategoryExists => 'Bu isimde bir kategori zaten var.';
+
+  @override
+  String get errorAvatarType => 'PNG, JPEG veya WebP bir görsel seç.';
+
+  @override
+  String get errorAvatarSize => 'Görsel 2 MB’tan küçük olmalı.';
+
+  @override
+  String get errorHistorySyncOff => 'Bulut geçmiş eşitleme ayarlarında kapalı.';
+
+  @override
   String get errorGeneric => 'Bir şeyler ters gitti.';
 
   @override
