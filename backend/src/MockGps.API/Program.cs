@@ -81,6 +81,9 @@ try
         // Hosts whose proxies use changing private IPs (e.g. Render: 10.0.0.0/8) trust a CIDR range instead.
         var networks = builder.Configuration.GetSection("ForwardedHeaders:KnownNetworks").Get<string[]>() ?? [];
         foreach (var network in networks) o.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(network));
+        // Such hosts chain several internal proxies ("client, 10.a" from 10.b). Walk the whole
+        // X-Forwarded-For list: hops in trusted ranges are skipped, the first untrusted one is the client.
+        if (networks.Length > 0) o.ForwardLimit = null;
     });
 
     builder.Services.AddEndpointsApiExplorer();
