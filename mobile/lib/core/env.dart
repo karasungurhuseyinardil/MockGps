@@ -10,6 +10,10 @@ abstract final class Env {
   /// Where the sign-up confirmation email leads. In production a web page (API `/auth/callback`) that also
   /// works when the email is opened on a computer; defaults to the app link.
   static const emailConfirmUrl = String.fromEnvironment('EMAIL_CONFIRM_URL', defaultValue: authRedirectUrl);
+
+  /// Where the password reset email leads. In production a web page (API `/auth/reset`) that hands the code
+  /// to the app on the phone and explains what to do on a computer; defaults to the app link.
+  static const passwordResetUrl = String.fromEnvironment('PASSWORD_RESET_URL', defaultValue: authRedirectUrl);
   static const websiteUrl = String.fromEnvironment('WEBSITE_URL', defaultValue: 'https://mockgps.app');
 
   static List<String> get missing => [

@@ -115,7 +115,7 @@ class AuthController extends Notifier<AppAuthState> {
   Future<void> resendConfirmation(String email) =>
       _auth.resend(type: OtpType.signup, email: email.trim(), emailRedirectTo: Env.emailConfirmUrl);
 
-  Future<void> sendPasswordReset(String email) => _auth.resetPasswordForEmail(email.trim(), redirectTo: Env.authRedirectUrl);
+  Future<void> sendPasswordReset(String email) => _auth.resetPasswordForEmail(email.trim(), redirectTo: Env.passwordResetUrl);
 
   Future<void> setNewPassword(String password) async {
     await _auth.updateUser(UserAttributes(password: password));

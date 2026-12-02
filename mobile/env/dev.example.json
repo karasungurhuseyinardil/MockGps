@@ -3,5 +3,7 @@
   "SUPABASE_URL": "http://<your-pc-lan-ip>:54321",
   "SUPABASE_PUBLISHABLE_KEY": "<publishable key from `npx supabase status`>",
   "AUTH_REDIRECT_URL": "mockgps://auth-callback",
-  "WEBSITE_URL": "http://<your-pc-lan-ip>:5173"
+  "WEBSITE_URL": "http://<your-pc-lan-ip>:5173",
+  "EMAIL_CONFIRM_URL": "http://<your-pc-lan-ip>:5080/auth/callback",
+  "PASSWORD_RESET_URL": "http://<your-pc-lan-ip>:5080/auth/reset"
 }

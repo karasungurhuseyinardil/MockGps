@@ -4,20 +4,30 @@ using System.Text.RegularExpressions;
 namespace MockGps.API.Infrastructure;
 
 /// <summary>
-/// Landing page for the sign-up confirmation email (Supabase redirects here after verifying the address).
-/// The address is already confirmed when this page loads, so it works from any device: on the phone a
-/// button hands the one-time code to the app (mockgps://auth-callback) to sign in, elsewhere it says to
-/// return to the app. No script; the only inline content is the stylesheet.
+/// Landing pages for links in Supabase auth emails. Supabase verifies the link and redirects here with a
+/// one-time code; a button hands the code to the app (mockgps://auth-callback), which finishes the flow.
+/// <list type="bullet">
+/// <item><see cref="Path"/> — sign-up confirmation. The address is already confirmed when this page loads,
+/// so it works from any device; elsewhere it says to sign in on the phone.</item>
+/// <item><see cref="ResetPath"/> — password reset. PKCE ties the reset to the app that requested it, so it can
+/// only be finished on that phone; on other devices the page says to open the email there.</item>
+/// </list>
+/// No script; the only inline content is the stylesheet.
 /// </summary>
 public static partial class AuthCallbackPage
 {
     public const string Path = "/auth/callback";
+    public const string ResetPath = "/auth/reset";
     private const string AppLink = "mockgps://auth-callback";
 
     [GeneratedRegex("^[A-Za-z0-9-]{1,128}$")]
     private static partial Regex SafeCode();
 
-    public static IResult Render(HttpContext http)
+    public static IResult Render(HttpContext http) => RenderPage(http, recovery: false);
+
+    public static IResult RenderReset(HttpContext http) => RenderPage(http, recovery: true);
+
+    private static IResult RenderPage(HttpContext http, bool recovery)
     {
         var q = http.Request.Query;
         var tr = http.Request.Headers.AcceptLanguage.ToString().StartsWith("tr", StringComparison.OrdinalIgnoreCase);
@@ -26,16 +36,11 @@ public static partial class AuthCallbackPage
         var appHref = SafeCode().IsMatch(code) ? $"{AppLink}?code={code}" : AppLink;
         var isMobile = http.Request.Headers.UserAgent.ToString().Contains("Android", StringComparison.OrdinalIgnoreCase);
 
-        var (title, body) = (failed, tr) switch
-        {
-            (true, true) => ("Bağlantı geçersiz", "Bu onay bağlantısının süresi dolmuş ya da daha önce kullanılmış. Uygulamada giriş yapmayı dene; gerekirse onay e-postasını yeniden gönder."),
-            (true, false) => ("Link no longer valid", "This confirmation link has expired or was already used. Try signing in in the app; resend the confirmation email if needed."),
-            (false, true) => ("E-posta adresin onaylandı", isMobile ? "Hesabın hazır. Uygulamaya dönüp devam edebilirsin." : "Hesabın hazır. Telefonunda Mock GPS uygulamasını açıp e-posta ve şifrenle giriş yap."),
-            (false, false) => ("Email confirmed", isMobile ? "Your account is ready. Return to the app to continue." : "Your account is ready. Open the Mock GPS app on your phone and sign in with your email and password."),
-        };
+        var (title, body, buttonText) = recovery ? ResetText(tr, failed, isMobile) : ConfirmText(tr, failed, isMobile);
         var button = !failed && isMobile
-            ? $"<a class=\"btn\" href=\"{WebUtility.HtmlEncode(appHref)}\">{(tr ? "Uygulamayı aç" : "Open the app")}</a>"
+            ? $"<a class=\"btn\" href=\"{WebUtility.HtmlEncode(appHref)}\">{buttonText}</a>"
             : string.Empty;
+        var mark = failed ? "!" : recovery ? (isMobile ? "🔑" : "📱") : "✓";
 
         var html = $$"""
             <!doctype html>
@@ -59,7 +64,7 @@ public static partial class AuthCallbackPage
             </style>
             </head>
             <body><main>
-              <div class="mark">{{(failed ? "!" : "✓")}}</div>
+              <div class="mark">{{mark}}</div>
               <h1>{{title}}</h1>
               <p>{{body}}</p>
               {{button}}
@@ -72,4 +77,24 @@ public static partial class AuthCallbackPage
         http.Response.Headers.CacheControl = "no-store";
         return Results.Content(html, "text/html; charset=utf-8");
     }
+
+    private static (string Title, string Body, string Button) ConfirmText(bool tr, bool failed, bool isMobile) => (failed, tr) switch
+    {
+        (true, true) => ("Bağlantı geçersiz", "Bu onay bağlantısının süresi dolmuş ya da daha önce kullanılmış. Uygulamada giriş yapmayı dene; gerekirse onay e-postasını yeniden gönder.", ""),
+        (true, false) => ("Link no longer valid", "This confirmation link has expired or was already used. Try signing in in the app; resend the confirmation email if needed.", ""),
+        (false, true) => ("E-posta adresin onaylandı", isMobile ? "Hesabın hazır. Uygulamaya dönüp devam edebilirsin." : "Hesabın hazır. Telefonunda Mock GPS uygulamasını açıp e-posta ve şifrenle giriş yap.", "Uygulamayı aç"),
+        (false, false) => ("Email confirmed", isMobile ? "Your account is ready. Return to the app to continue." : "Your account is ready. Open the Mock GPS app on your phone and sign in with your email and password.", "Open the app"),
+    };
+
+    private static (string Title, string Body, string Button) ResetText(bool tr, bool failed, bool isMobile) => (failed, tr) switch
+    {
+        (true, true) => ("Bağlantı geçersiz", "Bu şifre sıfırlama bağlantısının süresi dolmuş ya da daha önce kullanılmış. Uygulamadaki giriş ekranından yeni bir bağlantı iste.", ""),
+        (true, false) => ("Link no longer valid", "This password reset link has expired or was already used. Request a new one from the sign-in screen in the app.", ""),
+        (false, true) => isMobile
+            ? ("Yeni şifreni belirle", "Devam etmek için uygulamayı aç; yeni şifreni orada belirleyeceksin.", "Uygulamada şifreni yenile")
+            : ("Bu bağlantıyı telefonunda aç", "Şifre sıfırlama, isteği yaptığın telefondaki Mock GPS uygulamasında tamamlanır. Bu e-postayı o telefonda açıp bağlantıya dokun.", ""),
+        (false, false) => isMobile
+            ? ("Choose a new password", "Open the app to continue; you'll set your new password there.", "Reset password in the app")
+            : ("Open this link on your phone", "Password reset is completed in the Mock GPS app on the phone where you requested it. Open this email on that phone and tap the link.", ""),
+    };
 }

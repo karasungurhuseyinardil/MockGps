@@ -17,7 +17,8 @@ Four deployable parts: **Supabase** (database, auth, storage), **API** (Docker c
    200 MB, APK). Locally they come from `supabase/config.toml`.
 4. Auth (Authentication → URL configuration):
    * Site URL: `https://<your-site>`
-   * Redirect URLs: `https://<your-site>/**`, `https://<your-admin>/**`, `mockgps://auth-callback`
+   * Redirect URLs: `https://<your-site>/**`, `https://<your-admin>/**`, `mockgps://auth-callback`,
+     `https://<your-api>/auth/callback` (sign-up confirmation page), `https://<your-api>/auth/reset` (password reset page)
    * Email: enable confirmations, minimum password length 8 with letters and digits, set up a real SMTP
      provider (the built-in sender is rate limited).
 5. Make the first superadmin after they signed up once:
@@ -86,7 +87,8 @@ npm run build
    keyPassword=...
    ```
 3. Production config in `mobile/env/prod.json` (git-ignored, public values only):
-   `API_BASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `WEBSITE_URL`.
+   `API_BASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `WEBSITE_URL`,
+   `EMAIL_CONFIRM_URL` (`https://<your-api>/auth/callback`), `PASSWORD_RESET_URL` (`https://<your-api>/auth/reset`).
 4. Build:
    ```bash
    cd mobile
