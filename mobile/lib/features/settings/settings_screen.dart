@@ -261,7 +261,7 @@ class SettingsScreen extends ConsumerWidget {
         ListTile(
           leading: const Icon(Icons.info_outline_rounded),
           title: Text(l.appName),
-          subtitle: Text(l.settingsVersion('${version?.version ?? ''} (${version?.buildNumber ?? ''})')),
+          subtitle: Text(l.settingsVersion('${version?.version ?? ''} (${version == null ? '' : appBuildNumber(version.buildNumber)})')),
         ),
         ListTile(
           leading: const Icon(Icons.privacy_tip_outlined),

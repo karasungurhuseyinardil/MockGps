@@ -97,6 +97,11 @@ class AppConfig {
 
 final packageInfoProvider = FutureProvider<PackageInfo>((ref) => PackageInfo.fromPlatform());
 
+/// The build number from pubspec (`version: x.y.z+N`). `flutter build apk --split-per-abi` adds
+/// 1000 × ABI index to Android's versionCode (arm64 build 3 → 2003); strip it so the number matches
+/// what the admin panel publishes. Assumes fewer than 1000 builds.
+int appBuildNumber(String raw) => (int.tryParse(raw) ?? 1) % 1000;
+
 /// Public runtime config (no auth). Falls back to [AppConfig.offline] on network errors.
 final appConfigProvider = FutureProvider<AppConfig>((ref) async {
   final info = await ref.watch(packageInfoProvider.future);
@@ -104,7 +109,7 @@ final appConfigProvider = FutureProvider<AppConfig>((ref) async {
   try {
     final res = await dio.get<Map<String, dynamic>>('/public/app-config', queryParameters: {
       'platform': Platform.isIOS ? 'ios' : 'android',
-      'build': int.tryParse(info.buildNumber) ?? 1,
+      'build': appBuildNumber(info.buildNumber),
     });
     return AppConfig.fromJson(res.data!);
   } on DioException {
