@@ -41,6 +41,7 @@ Environment variables: see `backend/.env.example`. Required:
 | `Cors__AllowedOrigins__0..n` | Site and admin origins. |
 | `ForwardedHeaders__KnownProxies__0..n` | IPs of your reverse proxy, so client IPs in audit logs and rate limits are correct. |
 | `ForwardedHeaders__KnownNetworks__0..n` | CIDR ranges of your proxies when their IPs change (Render: `10.0.0.0/8`). |
+| `ForwardedHeaders__TrustCloudflare` | `true` when a Cloudflare edge sits in front (Render). Trusts Cloudflare's published ranges. |
 
 Health checks for the platform: liveness `GET /health`, readiness `GET /health/ready` (database).
 Swagger is off in production unless `Swagger__Enabled=true`. Logs are JSON on stdout plus a 14-day
