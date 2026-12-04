@@ -13,6 +13,7 @@ location mechanism. No root.
   <img src="web/apps/site/public/screens/map.png" width="220" alt="Map screen while simulating a location">
   <img src="web/apps/site/public/screens/route.png" width="220" alt="Route simulation">
   <img src="web/apps/site/public/screens/favorites.png" width="220" alt="Saved favorites">
+  <img src="docs/screens/demo-point.gif" width="220" alt="Picking a point on the map and starting a simulation">
 </p>
 
 ## What it does
@@ -23,6 +24,16 @@ location mechanism. No root.
 * **Admin panel** — users, roles and permissions, app releases (signed APK upload), announcements,
   system settings, contact messages, audit log and usage dashboard.
 * **Website** — pre-rendered TR/EN marketing site with an always-current download area.
+
+### Admin panel
+
+<p>
+  <img src="docs/screens/admin-dashboard.png" width="32%" alt="Admin dashboard with usage stats and system health">
+  <img src="docs/screens/admin-users.png" width="32%" alt="User management">
+  <img src="docs/screens/admin-audit.png" width="32%" alt="Audit log of admin actions">
+</p>
+
+<sub>Screenshots use placeholder emails, names and IP addresses.</sub>
 
 ## Architecture
 
