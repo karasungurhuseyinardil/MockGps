@@ -6,7 +6,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DataTable, ToastProvider, errorMessage } from "../src/components/ui";
 import { ApiError } from "../src/lib/api";
-import { I18nProvider, dictionaries, format } from "../src/lib/i18n";
+import { I18nProvider, dictionaries, format, formatUptime } from "../src/lib/i18n";
 
 // The real auth context talks to Supabase; tests swap in a controllable fake.
 const auth = vi.hoisted(() => ({
@@ -110,6 +110,13 @@ describe("helpers", () => {
     const keys = (o: object): string[] =>
       Object.entries(o).flatMap(([k, v]) => (v && typeof v === "object" ? keys(v).map((s) => `${k}.${s}`) : [k]));
     expect(keys(dictionaries.tr).sort()).toEqual(keys(dictionaries.en).sort());
+  });
+
+  it("formats .NET TimeSpan uptime with units", () => {
+    expect(formatUptime("2.03:14:05.1234567", "tr")).toBe("2 gün 3 sa");
+    expect(formatUptime("03:14:05", "en")).toBe("3 h 14 min");
+    expect(formatUptime("00:07:59.5", "tr")).toBe("7 dk");
+    expect(formatUptime("garbage", "en")).toBe("garbage");
   });
 
   it("formats templates", () => {

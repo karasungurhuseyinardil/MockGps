@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { PageHeader, StatCard, errorMessage } from "../components/ui";
 import { api, unwrap } from "../lib/api";
-import { formatNumber, useI18n } from "../lib/i18n";
+import { formatNumber, formatUptime, useI18n } from "../lib/i18n";
 
 type Metric = "new_users" | "active_users" | "simulations";
 type Granularity = "day" | "month";
@@ -114,7 +114,7 @@ export function DashboardPage() {
                 </div>
               ))}
               <p className="border-t border-line pt-3 text-muted">
-                {t.dashboard.uptime}: <span className="font-mono">{health.data!.uptime.split(".")[0]}</span>
+                {t.dashboard.uptime}: <span className="font-mono">{formatUptime(health.data!.uptime, lang)}</span>
               </p>
             </div>
           )}

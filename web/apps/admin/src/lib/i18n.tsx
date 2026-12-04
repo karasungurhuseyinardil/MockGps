@@ -83,3 +83,17 @@ export function formatDate(value: string | null | undefined, lang: Lang, withTim
 export function formatNumber(n: number, lang: Lang): string {
   return new Intl.NumberFormat(lang === "tr" ? "tr-TR" : "en-GB").format(n);
 }
+
+/**
+ * Formats a .NET TimeSpan string ("[d.]hh:mm:ss[.fffffff]") as the two largest units,
+ * e.g. "2 gün 3 sa" / "2 d 3 h". Returns the input unchanged if it cannot be parsed.
+ */
+export function formatUptime(span: string, lang: Lang): string {
+  const m = /^(?:(\d+)\.)?(\d+):(\d+):(\d+)/.exec(span);
+  if (!m) return span;
+  const [d, h, min] = [Number(m[1] ?? 0), Number(m[2]), Number(m[3])];
+  const u = lang === "tr" ? { d: "gün", h: "sa", m: "dk" } : { d: "d", h: "h", m: "min" };
+  if (d > 0) return `${d} ${u.d} ${h} ${u.h}`;
+  if (h > 0) return `${h} ${u.h} ${min} ${u.m}`;
+  return `${min} ${u.m}`;
+}
