@@ -15,6 +15,12 @@ updates:
     directory: /backend
     schedule:
       interval: weekly
+    # These packages follow the .NET major version; upgrade them together with the TargetFramework.
+    ignore:
+      - dependency-name: "Microsoft.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Npgsql*"
+        update-types: ["version-update:semver-major"]
     groups:
       nuget:
         patterns: ["*"]
