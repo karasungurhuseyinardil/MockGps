@@ -1,4 +1,6 @@
 version: 2
+# Minor and patch updates are grouped into one PR per ecosystem.
+# Major updates arrive as separate PRs, so each breaking change can be reviewed on its own.
 updates:
   - package-ecosystem: github-actions
     directory: /
@@ -7,6 +9,7 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
 
   - package-ecosystem: nuget
     directory: /backend
@@ -15,6 +18,7 @@ updates:
     groups:
       nuget:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
 
   - package-ecosystem: docker
     directory: /backend
@@ -32,6 +36,7 @@ updates:
     groups:
       npm:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
 
   - package-ecosystem: pub
     directory: /mobile
@@ -40,6 +45,7 @@ updates:
     groups:
       pub:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
 
   - package-ecosystem: gradle
     directory: /mobile/android
@@ -48,3 +54,4 @@ updates:
     groups:
       gradle:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
