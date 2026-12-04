@@ -85,6 +85,17 @@ describe("access control", () => {
     expect(await screen.findByRole("heading", { name: "Audit log" })).toBeInTheDocument();
   });
 
+  it("toggles password visibility", async () => {
+    auth.status = "signedOut";
+    renderApp("/");
+    const field = screen.getByLabelText(dictionaries.en.login.password);
+    expect(field).toHaveAttribute("type", "password");
+    await userEvent.click(screen.getByRole("button", { name: dictionaries.en.login.showPassword }));
+    expect(field).toHaveAttribute("type", "text");
+    await userEvent.click(screen.getByRole("button", { name: dictionaries.en.login.hidePassword }));
+    expect(field).toHaveAttribute("type", "password");
+  });
+
   it("submits credentials", async () => {
     auth.status = "signedOut";
     renderApp("/");
