@@ -143,8 +143,8 @@ docker exec -i supabase_db_mockgps psql -U postgres -v email="'you@example.com'"
 
 ## Configuration
 
-All configuration comes from environment variables; see `backend/.env.example` (and later
-`mobile/env/*.example.json`, `web/apps/*/.env.example`). Real `.env` files are git-ignored.
+All configuration comes from environment variables; see `backend/.env.example`,
+`mobile/env/dev.example.json` and `web/apps/*/.env.example`. Real `.env` and `env/*.json` files are git-ignored.
 The Supabase **secret key** lives only in the backend.
 
 ## Security model (short)
@@ -155,3 +155,7 @@ The Supabase **secret key** lives only in the backend.
 * User-scoped queries run as the Postgres `authenticated` role with the caller's claims, so RLS is
   enforced even if an API query forgets a filter.
 * Admin actions are written to `audit_logs`. Deactivated users are banned in Supabase Auth.
+
+## License
+
+[MIT](LICENSE)
