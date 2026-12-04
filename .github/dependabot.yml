@@ -20,6 +20,10 @@ updates:
     directory: /backend
     schedule:
       interval: weekly
+    # The API targets .NET 10; a new major image needs a TargetFramework change too.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: npm
     directory: /web
