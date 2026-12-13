@@ -17,13 +17,15 @@ jobs:
     name: Backend + database
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: backend/global.json
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@v3
+        # Pinned: "latest" asks the GitHub API for the newest release on every run and fails
+        # when shared runners hit its rate limit. Keep in step with the local CLI (npx supabase --version).
         with:
-          version: latest
+          version: 3.6.0
       - name: Start local Supabase (migrations + seed)
         run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor
       - name: RLS tests (pgTAP)
@@ -53,8 +55,8 @@ jobs:
       run:
         working-directory: web
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -77,14 +79,14 @@ jobs:
       run:
         working-directory: mobile
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 21
       # Caches Gradle dependencies and the wrapper between runs. Without it every run downloads
       # everything from Maven Central, which rate-limits shared GitHub runners (HTTP 429).
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.44.0'
