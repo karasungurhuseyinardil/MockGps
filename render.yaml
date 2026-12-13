@@ -1,50 +1,7 @@
-# Render Blueprint: MockGPS API (Docker). Secrets are entered in the Render dashboard (sync: false).
-# The live API runs as a separate service at https://mockgps-api-tko7.onrender.com, created by hand with
-# the same settings as below; keep the two in step when changing the API service.
+# Render Blueprint: the public website only.
+# The API (Docker, backend/) runs as a hand-made Render web service at https://mockgps-api-tko7.onrender.com
+# in a separate Render workspace; its settings and environment variables are in docs/deployment.md.
 services:
-  - type: web
-    name: mockgps-api
-    runtime: docker
-    plan: free
-    region: frankfurt
-    rootDir: backend
-    dockerfilePath: ./Dockerfile
-    dockerContext: .
-    healthCheckPath: /health
-    autoDeploy: true
-    buildFilter:
-      paths:
-        - backend/**
-    envVars:
-      - key: PORT
-        value: "8080"
-      - key: ASPNETCORE_ENVIRONMENT
-        value: Production
-      # Supabase SESSION pooler (port 5432). Render has no IPv6, so the direct db.<ref> host does not work.
-      - key: ConnectionStrings__Database
-        sync: false
-      - key: Supabase__Url
-        value: https://xjmznzcxvlzggcuxwrwe.supabase.co
-      - key: Supabase__SecretKey
-        sync: false
-      - key: Geocoding__Provider
-        value: photon
-      - key: Swagger__Enabled
-        value: "false"
-      # Render's load balancers reach the app from changing 10.x addresses; trust X-Forwarded-For only from them
-      # so rate limits and audit logs see the real client IP.
-      - key: ForwardedHeaders__KnownNetworks__0
-        value: 10.0.0.0/8
-      # Render is fronted by Cloudflare; trust its published edge ranges too (list in CloudflareRanges.cs).
-      - key: ForwardedHeaders__TrustCloudflare
-        value: "true"
-      # Browser origins allowed to call the API (the public website).
-      - key: Cors__AllowedOrigins__0
-        value: https://mockgps-site.onrender.com
-      # Admin panel runs only locally (npm run dev:admin:prod), never deployed.
-      - key: Cors__AllowedOrigins__1
-        value: http://localhost:5174
-
   # Public website: pre-rendered static pages (EN at /, TR at /tr). Only public values, no secrets.
   - type: web
     name: mockgps-site

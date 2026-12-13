@@ -51,6 +51,15 @@ rolling file in `logs/`.
 Any container host works (Azure Container Apps, Fly.io, Render, a VM with Docker). Put it behind
 HTTPS; HSTS is enabled outside Development.
 
+**Current setup (Render web service, free plan, Frankfurt):** repository `main`, root directory `backend`,
+Dockerfile `./Dockerfile`, health check `/health`, auto-deploy on commit. Besides the two secrets
+(`ConnectionStrings__Database` via the session pooler, `Supabase__SecretKey`) it sets `PORT=8080`,
+`ASPNETCORE_ENVIRONMENT=Production`, `Supabase__Url`, `Geocoding__Provider=photon`, `Swagger__Enabled=false`,
+`ForwardedHeaders__KnownNetworks__0=10.0.0.0/8`, `ForwardedHeaders__TrustCloudflare=true`,
+`Cors__AllowedOrigins__0=https://mockgps-site.onrender.com` and `Cors__AllowedOrigins__1=http://localhost:5174`
+(the admin panel runs only locally). Render's free instance hours are shared by every free service in a
+workspace, so keep the API in a workspace without other always-on free services.
+
 ## 3. Website and admin (static)
 
 ```bash
