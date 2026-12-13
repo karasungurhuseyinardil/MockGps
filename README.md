@@ -7,7 +7,7 @@ search an address) and Android apps on the device see that location through Andr
 location mechanism. No root.
 
 **Live:** [website](https://mockgps-site.onrender.com) · [download the Android APK](https://mockgps-site.onrender.com/#download) ·
-[API health](https://mockgps-api.onrender.com/health)
+[API health](https://mockgps-api-tko7.onrender.com/health)
 
 <p>
   <img src="web/apps/site/public/screens/map.png" width="220" alt="Map screen while simulating a location">

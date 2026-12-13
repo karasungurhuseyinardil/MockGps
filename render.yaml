@@ -1,4 +1,6 @@
 # Render Blueprint: MockGPS API (Docker). Secrets are entered in the Render dashboard (sync: false).
+# The live API runs as a separate service at https://mockgps-api-tko7.onrender.com, created by hand with
+# the same settings as below; keep the two in step when changing the API service.
 services:
   - type: web
     name: mockgps-api
@@ -61,7 +63,7 @@ services:
       - key: NODE_VERSION
         value: "24"
       - key: VITE_API_BASE_URL
-        value: https://mockgps-api.onrender.com/api/v1
+        value: https://mockgps-api-tko7.onrender.com/api/v1
       - key: VITE_SITE_URL
         value: https://mockgps-site.onrender.com
     headers:
