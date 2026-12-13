@@ -209,7 +209,7 @@ export function VersionsPage() {
               </Field>
             </div>
             <div className="sm:col-span-2">
-              <Field label={t.versions.notes} htmlFor="v-notes">
+              <Field label={t.versions.notes} htmlFor="v-notes" hint={t.versions.notesHint}>
                 <Textarea id="v-notes" maxLength={4000} value={b.releaseNotes ?? ""} onChange={(e) => set({ releaseNotes: e.target.value || null })} />
               </Field>
             </div>

@@ -105,3 +105,14 @@ describe("download section", () => {
     expect(await screen.findByText(/No public release is available yet/)).toBeInTheDocument();
   });
 });
+
+describe("release notes", () => {
+  it("picks the section for the page language", async () => {
+    const { releaseNotesFor } = await import("../app/lib/release-notes");
+    const notes = "[tr]\nSunucu adresleri güncellendi.\n[en]\nServer addresses updated.";
+    expect(releaseNotesFor(notes, "tr")).toBe("Sunucu adresleri güncellendi.");
+    expect(releaseNotesFor(notes, "en")).toBe("Server addresses updated.");
+    expect(releaseNotesFor("[tr]\nSadece Türkçe", "en")).toBe("Sadece Türkçe");
+    expect(releaseNotesFor("Plain notes\nline 2", "en")).toBe("Plain notes\nline 2");
+  });
+});

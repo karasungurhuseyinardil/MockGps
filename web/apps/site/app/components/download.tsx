@@ -3,12 +3,13 @@ import { Download, Smartphone } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { format, useI18n } from "../i18n";
 import { type Release, fetchLatestRelease } from "../lib/api";
+import { releaseNotesFor } from "../lib/release-notes";
 
 type State = { kind: "loading" } | { kind: "ready"; release: Release | null } | { kind: "error" };
 
 /** Download area backed by the API (`/public/releases/latest`). Rendered client-side so it is always current. */
 export function DownloadSection() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [state, setState] = useState<State>({ kind: "loading" });
 
   const load = useCallback(() => {
@@ -19,6 +20,8 @@ export function DownloadSection() {
   }, []);
 
   useEffect(load, [load]);
+
+  const notes = state.kind === "ready" && state.release?.releaseNotes ? releaseNotesFor(state.release.releaseNotes, lang) : "";
 
   return (
     <section id="download" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-20 sm:px-6">
@@ -48,10 +51,10 @@ export function DownloadSection() {
                     {format(t.download.version, { version: state.release.version, build: state.release.buildNumber })}
                     {state.release.fileSizeBytes ? ` · ${format(t.download.size, { size: (state.release.fileSizeBytes / 1048576).toFixed(1) })}` : ""}
                   </p>
-                  {state.release.releaseNotes && (
+                  {notes && (
                     <details className="mt-2">
                       <summary className="cursor-pointer text-fg">{t.download.notes}</summary>
-                      <p className="mt-2 whitespace-pre-line">{state.release.releaseNotes}</p>
+                      <p className="mt-2 whitespace-pre-line">{notes}</p>
                     </details>
                   )}
                 </div>
