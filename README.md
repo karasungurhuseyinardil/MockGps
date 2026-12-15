@@ -6,7 +6,7 @@ Ad-free location simulation for developers and QA: pick a point on the map (or t
 search an address) and Android apps on the device see that location through Android's official mock
 location mechanism. No root.
 
-**Live:** [website](https://mockgps-site-1elb.onrender.com) · [download the Android APK](https://mockgps-site-1elb.onrender.com/#download) ·
+**Live:** [website](https://mockgps-site-app.onrender.com) · [download the Android APK](https://mockgps-site-app.onrender.com/#download) ·
 [API health](https://mockgps-api-tko7.onrender.com/health)
 
 <p>

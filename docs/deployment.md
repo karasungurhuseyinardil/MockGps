@@ -56,7 +56,7 @@ Dockerfile `./Dockerfile`, health check `/health`, auto-deploy on commit. Beside
 (`ConnectionStrings__Database` via the session pooler, `Supabase__SecretKey`) it sets `PORT=8080`,
 `ASPNETCORE_ENVIRONMENT=Production`, `Supabase__Url`, `Geocoding__Provider=photon`, `Swagger__Enabled=false`,
 `ForwardedHeaders__KnownNetworks__0=10.0.0.0/8`, `ForwardedHeaders__TrustCloudflare=true`,
-`Cors__AllowedOrigins__0=https://mockgps-site-1elb.onrender.com` and `Cors__AllowedOrigins__1=http://localhost:5174`
+`Cors__AllowedOrigins__0=https://mockgps-site-app.onrender.com` and `Cors__AllowedOrigins__1=http://localhost:5174`
 (the admin panel runs only locally). Render's free instance hours are shared by every free service in a
 workspace, so keep the API in a workspace without other always-on free services.
 
